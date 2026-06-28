@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Marine Rise: From Recruit to General</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="game-container">
+    <canvas id="game-canvas"></canvas>
+    
+    <!-- Top HUD -->
+    <div id="hud-top">
+        <div class="hud-left">
+            <div class="rank-badge" id="rank-badge">R</div>
+            <div class="hud-info">
+                <div class="rank-name" id="rank-name">RECRUIT</div>
+                <div class="xp-bar-container">
+                    <div class="xp-bar-fill" id="xp-fill"></div>
+                </div>
+            </div>
+        </div>
+        <div class="hud-right">
+            <div class="currency coins">
+                <i class="coin-icon"></i>
+                <span id="coin-amount">0</span>
+            </div>
+            <div class="currency fit">
+                <i class="fit-icon"></i>
+                <span id="fit-amount">0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div id="bottom-nav">
+        <button class="nav-btn active" data-screen="base">
+            <div class="nav-icon">🏠</div>
+            <span>Base</span>
+        </button>
+        <button class="nav-btn" data-screen="training">
+            <div class="nav-icon">💪</div>
+            <span>Train</span>
+        </button>
+        <button class="nav-btn" data-screen="map">
+            <div class="nav-icon">🗺️</div>
+            <span>Map</span>
+        </button>
+        <button class="nav-btn" data-screen="shop">
+            <div class="nav-icon">🛒</div>
+            <span>Shop</span>
+        </button>
+        <button class="nav-btn" data-screen="rank">
+            <div class="nav-icon">🎖️</div>
+            <span>Ranks</span>
+        </button>
+    </div>
+
+    <!-- Screen Overlays -->
+    <div id="screens-layer">
+        <div id="screen-base" class="game-screen active"></div>
+        <div id="screen-training" class="game-screen"></div>
+        <div id="screen-map" class="game-screen"></div>
+        <div id="screen-shop" class="game-screen"></div>
+        <div id="screen-rank" class="game-screen"></div>
+        <div id="screen-minigame" class="game-screen"></div>
+    </div>
+
+    <!-- Notifications -->
+    <div id="notifications"></div>
+    <div id="rank-up-overlay"></div>
+    <div id="loading-screen">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">DEPLOYING...</div>
+        </div>
+    </div>
+</div>
+
+<!-- Audio Context -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.4/howler.min.js"></script>
+
+<!-- Game Scripts -->
+<script src="js/save.js"></script>
+<script src="js/player.js"></script>
+<script src="js/world.js"></script>
+<script src="js/training.js"></script>
+<script src="js/shop.js"></script>
+<script src="js/missions.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
