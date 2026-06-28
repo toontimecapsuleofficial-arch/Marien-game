@@ -1,0 +1,237 @@
+:root {
+    --bg-deep: #050b09;
+    --bg-base: #0a1612;
+    --olive: #6b8e23;
+    --olive-bright: #a4d33a;
+    --gold: #f5a623;
+    --gold-bright: #ffd54f;
+    --green: #4ade80;
+    --red: #ef4444;
+    --blue: #38bdf8;
+    --text: #e8f0e8;
+    --text-muted: #8a9d8a;
+    --panel: rgba(18, 38, 32, 0.92);
+    --border: rgba(164, 211, 58, 0.4);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+
+html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg-deep);
+    font-family: 'Rajdhani', sans-serif;
+    color: var(--text);
+    position: fixed;
+    overscroll-behavior: none;
+}
+
+#game-container { width: 100vw; height: 100vh; height: 100dvh; position: relative; overflow: hidden; }
+
+#game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+
+/* HUD */
+#hud-top {
+    position: absolute; top: 0; left: 0; right: 0;
+    padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top));
+    display: flex; justify-content: space-between; align-items: center;
+    z-index: 100; pointer-events: none;
+    background: linear-gradient(180deg, rgba(5,11,9,0.9), transparent);
+}
+
+.hud-left { display: flex; align-items: center; gap: 10px; }
+.hud-right { display: flex; gap: 8px; }
+
+.rank-badge {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, var(--gold-bright), var(--gold) 60%, #8b5a00);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Black Ops One', sans-serif; color: #2a1500; font-size: 14px;
+    border: 2px solid var(--gold-bright);
+    box-shadow: 0 0 16px rgba(245, 166, 35, 0.5), inset 0 -3px 6px rgba(0,0,0,0.4);
+    position: relative;
+}
+.rank-badge::after {
+    content: ''; position: absolute; inset: -4px; border-radius: 50%;
+    border: 1px dashed rgba(245, 166, 35, 0.4); animation: spin 12s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.hud-info { min-width: 140px; }
+.rank-name { font-family: 'Black Ops One', sans-serif; font-size: 13px; color: var(--gold-bright); text-transform: uppercase; letter-spacing: 1.5px; }
+.xp-bar-container { width: 100%; height: 8px; background: rgba(0,0,0,0.6); border-radius: 4px; margin-top: 4px; overflow: hidden; border: 1px solid rgba(0,0,0,0.5); }
+.xp-bar-fill { height: 100%; background: linear-gradient(90deg, var(--olive-bright), var(--green)); border-radius: 4px; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 0 8px var(--olive-bright); position: relative; }
+.xp-bar-fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); animation: shimmer 2s infinite; }
+@keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+.currency { background: var(--panel); border: 1px solid var(--border); border-radius: 20px; padding: 6px 12px 6px 8px; display: flex; align-items: center; gap: 6px; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 14px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.coin-icon { width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, var(--gold-bright), var(--gold) 70%); display: inline-block; box-shadow: 0 0 6px var(--gold); }
+.fit-icon { width: 16px; height: 16px; background: var(--green); clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); display: inline-block; box-shadow: 0 0 6px var(--green); }
+.currency.coins span { color: var(--gold-bright); }
+.currency.fit span { color: var(--green); }
+
+/* Bottom Nav */
+#bottom-nav {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom));
+    display: flex; justify-content: space-around;
+    background: linear-gradient(0deg, rgba(5,11,9,0.98), rgba(5,11,9,0.7));
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border); z-index: 100;
+}
+
+.nav-btn {
+    flex: 1; background: none; border: none; color: var(--text-muted);
+    padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    cursor: pointer; transition: all 0.2s; font-family: inherit;
+}
+.nav-btn .nav-icon { font-size: 22px; transition: transform 0.2s; filter: grayscale(0.6); }
+.nav-btn span { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+.nav-btn.active { color: var(--olive-bright); }
+.nav-btn.active .nav-icon { transform: translateY(-3px) scale(1.1); filter: grayscale(0); }
+.nav-btn.active::before {
+    content: ''; position: absolute; top: -1px; width: 40px; height: 3px;
+    background: var(--olive-bright); border-radius: 0 0 4px 4px; box-shadow: 0 0 8px var(--olive-bright);
+}
+.nav-btn:active .nav-icon { transform: scale(0.85); }
+
+/* Screens */
+#screens-layer { position: absolute; inset: 0; z-index: 50; pointer-events: none; }
+.game-screen {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    transition: opacity 0.3s ease; display: flex; flex-direction: column;
+}
+.game-screen.active { opacity: 1; pointer-events: auto; }
+
+.panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+/* Training Screen */
+#screen-training { padding: 80px 16px 90px; overflow-y: auto; }
+.screen-title { font-family: 'Black Ops One', sans-serif; font-size: 22px; color: var(--text); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 16px; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
+.training-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.training-item {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+    cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.training-item:active { transform: scale(0.96); }
+.training-item.locked { opacity: 0.5; filter: grayscale(0.8); }
+.training-item::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 50%; background: linear-gradient(180deg, var(--card-color, rgba(107,142,35,0.2)), transparent); pointer-events: none; }
+.training-icon { width: 56px; height: 56px; margin: 0 auto 8px; border-radius: 50%; background: linear-gradient(135deg, var(--card-color, var(--olive)), rgba(0,0,0,0.5)); display: flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+.training-name { font-family: 'Black Ops One', sans-serif; font-size: 12px; text-align: center; text-transform: uppercase; letter-spacing: 1px; }
+.training-stats { display: flex; justify-content: space-around; margin-top: 8px; font-size: 10px; font-weight: 700; }
+.training-stats .r-xp { color: var(--green); }
+.training-stats .r-coin { color: var(--gold-bright); }
+.lock-icon { position: absolute; top: 8px; right: 8px; font-size: 14px; color: var(--red); }
+
+/* Map Screen */
+#screen-map { padding: 80px 16px 90px; overflow-y: auto; }
+.map-area { position: relative; height: 100%; }
+.map-node {
+    position: absolute; width: 60px; height: 60px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, var(--olive-bright), var(--olive) 70%);
+    border: 3px solid var(--gold); display: flex; align-items: center; justify-content: center;
+    font-size: 24px; cursor: pointer; transition: all 0.2s;
+    box-shadow: 0 0 20px rgba(164, 211, 58, 0.4);
+}
+.map-node.locked { background: rgba(0,0,0,0.6); border-color: var(--text-muted); filter: grayscale(1); box-shadow: none; }
+.map-node.current { animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(164, 211, 58, 0.4); } 50% { transform: scale(1.1); box-shadow: 0 0 30px rgba(164, 211, 58, 0.8); } }
+.map-path { position: absolute; height: 4px; background: repeating-linear-gradient(90deg, var(--olive-bright) 0, var(--olive-bright) 6px, transparent 6px, transparent 12px); transform-origin: left center; opacity: 0.6; }
+.map-path.locked { background: repeating-linear-gradient(90deg, var(--text-muted) 0, var(--text-muted) 6px, transparent 6px, transparent 12px); opacity: 0.3; }
+.map-label { position: absolute; font-family: 'Black Ops One', sans-serif; font-size: 10px; text-transform: uppercase; text-shadow: 0 1px 2px rgba(0,0,0,0.8); white-space: nowrap; }
+
+/* Shop Screen */
+#screen-shop { padding: 80px 16px 90px; overflow-y: auto; }
+.shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.shop-item { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; position: relative; backdrop-filter: blur(10px); }
+.shop-item.owned { border-color: var(--olive); }
+.shop-icon { width: 56px; height: 56px; margin: 0 auto 8px; border-radius: 12px; background: linear-gradient(135deg, var(--olive), rgba(0,0,0,0.5)); display: flex; align-items: center; justify-content: center; font-size: 26px; }
+.shop-name { font-family: 'Black Ops One', sans-serif; font-size: 11px; text-transform: uppercase; margin-bottom: 4px; }
+.shop-desc { font-size: 10px; color: var(--text-muted); min-height: 24px; margin-bottom: 8px; line-height: 1.3; }
+.shop-buy-btn { width: 100%; background: linear-gradient(135deg, var(--olive), var(--olive-bright)); color: white; border: none; padding: 8px; border-radius: 8px; font-family: inherit; font-weight: 700; font-size: 11px; cursor: pointer; }
+.shop-buy-btn:disabled { background: rgba(0,0,0,0.4); color: var(--text-muted); cursor: not-allowed; }
+.shop-buy-btn:active:not(:disabled) { transform: scale(0.95); }
+
+/* Rank Screen */
+#screen-rank { padding: 80px 16px 90px; overflow-y: auto; }
+.rank-list { display: flex; flex-direction: column; gap: 8px; }
+.rank-item { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 12px; }
+.rank-item.current { border-color: var(--gold); background: linear-gradient(135deg, rgba(245,166,35,0.15), var(--panel)); box-shadow: 0 0 12px rgba(245,166,35,0.2); }
+.rank-item.locked { opacity: 0.5; }
+.rank-item-badge { width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, var(--gold-bright), var(--gold) 60%, #8b5a00); display: flex; align-items: center; justify-content: center; font-family: 'Black Ops One', sans-serif; color: #2a1500; font-size: 11px; border: 2px solid var(--gold-bright); flex-shrink: 0; }
+.rank-item.locked .rank-item-badge { background: rgba(0,0,0,0.4); border-color: var(--text-muted); color: var(--text-muted); }
+.rank-item-info { flex: 1; }
+.rank-item-name { font-family: 'Black Ops One', sans-serif; font-size: 13px; text-transform: uppercase; }
+.rank-item-req { font-size: 10px; color: var(--text-muted); font-family: monospace; }
+
+/* Minigame Screen */
+#screen-minigame { pointer-events: auto; }
+.minigame-header {
+    position: absolute; top: 70px; left: 16px; right: 16px;
+    display: flex; justify-content: space-between; align-items: center; z-index: 60;
+}
+.mg-exit { background: rgba(239, 68, 68, 0.2); border: 1px solid var(--red); color: var(--red); width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; }
+.mg-timer { font-family: 'Black Ops One', sans-serif; font-size: 24px; color: var(--gold-bright); background: var(--panel); padding: 8px 16px; border-radius: 10px; border: 1px solid var(--border); }
+.mg-score-bar { position: absolute; top: 120px; left: 16px; right: 16px; display: flex; justify-content: space-around; background: var(--panel); padding: 8px; border-radius: 10px; border: 1px solid var(--border); z-index: 60; }
+.mg-score-item { text-align: center; }
+.mg-score-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
+.mg-score-value { font-family: 'Black Ops One', sans-serif; font-size: 18px; color: var(--gold-bright); }
+
+/* Notifications */
+#notifications { position: absolute; top: 80px; left: 50%; transform: translateX(-50%); z-index: 200; display: flex; flex-direction: column; gap: 8px; pointer-events: none; width: 90%; max-width: 360px; }
+.notification { background: var(--panel); border: 1px solid var(--gold); border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; gap: 10px; backdrop-filter: blur(10px); animation: notifSlide 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes notifSlide { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+.notification.exit { animation: notifExit 0.3s ease-in forwards; }
+@keyframes notifExit { to { opacity: 0; transform: translateY(-30px); } }
+.notif-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--gold), var(--gold-bright)); display: flex; align-items: center; justify-content: center; font-size: 16px; color: #2a1500; flex-shrink: 0; }
+.notif-title { font-family: 'Black Ops One', sans-serif; font-size: 12px; color: var(--gold-bright); text-transform: uppercase; }
+.notif-desc { font-size: 11px; color: var(--text); margin-top: 2px; }
+
+/* Rank Up Overlay */
+#rank-up-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.9); backdrop-filter: blur(20px); display: none; align-items: center; justify-content: center; flex-direction: column; z-index: 300; }
+#rank-up-overlay.show { display: flex; animation: fadeIn 0.5s; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.rankup-glow { position: absolute; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle, rgba(245,166,35,0.4), transparent 70%); animation: glowPulse 2s infinite; }
+@keyframes glowPulse { 0%, 100% { transform: scale(1); opacity: 0.6; } 50% { transform: scale(1.3); opacity: 1; } }
+.rankup-label { font-family: 'Black Ops One', sans-serif; font-size: 18px; color: var(--gold-bright); text-transform: uppercase; letter-spacing: 4px; margin-bottom: 12px; position: relative; z-index: 1; animation: labelSlide 0.6s 0.3s both; }
+@keyframes labelSlide { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+.rankup-badge { width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, var(--gold-bright), var(--gold) 60%, #8b5a00); display: flex; align-items: center; justify-content: center; font-family: 'Black Ops One', sans-serif; color: #2a1500; font-size: 36px; border: 4px solid var(--gold-bright); box-shadow: 0 0 40px var(--gold); margin: 20px 0; position: relative; z-index: 1; animation: badgePop 1s 0.7s both; }
+@keyframes badgePop { 0% { opacity: 0; transform: scale(0) rotate(-180deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+.rankup-name { font-family: 'Black Ops One', sans-serif; font-size: 42px; color: var(--gold-bright); text-transform: uppercase; letter-spacing: 3px; text-shadow: 0 0 30px var(--gold); position: relative; z-index: 1; animation: namePop 0.8s 0.5s both; text-align: center; }
+@keyframes namePop { 0% { opacity: 0; transform: scale(0.3); } 60% { transform: scale(1.2); } 100% { opacity: 1; transform: scale(1); } }
+.rankup-continue { margin-top: 30px; background: linear-gradient(135deg, var(--gold), var(--gold-bright)); color: #2a1500; border: none; padding: 14px 36px; border-radius: 12px; font-family: 'Black Ops One', sans-serif; font-size: 14px; text-transform: uppercase; letter-spacing: 2px; cursor: pointer; z-index: 1; animation: fadeIn 0.5s 1.5s both; }
+
+/* Loading */
+#loading-screen { position: absolute; inset: 0; background: var(--bg-deep); display: flex; align-items: center; justify-content: center; z-index: 9999; transition: opacity 0.5s; }
+#loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-content { text-align: center; }
+.loading-spinner { width: 60px; height: 60px; border: 4px solid rgba(164, 211, 58, 0.2); border-top-color: var(--olive-bright); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px; }
+.loading-text { font-family: 'Black Ops One', sans-serif; font-size: 18px; color: var(--gold-bright); letter-spacing: 3px; }
+
+/* Tutorial */
+.tutorial-box { position: absolute; bottom: 100px; left: 16px; right: 16px; background: var(--panel); border: 1px solid var(--gold); border-radius: 16px; padding: 20px; text-align: center; backdrop-filter: blur(12px); z-index: 70; animation: slideUp 0.4s; }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.tutorial-title { font-family: 'Black Ops One', sans-serif; font-size: 18px; color: var(--gold-bright); margin-bottom: 8px; }
+.tutorial-text { font-size: 13px; color: var(--text); line-height: 1.5; margin-bottom: 16px; }
+.tutorial-btn { background: linear-gradient(135deg, var(--olive), var(--olive-bright)); color: white; border: none; padding: 12px 32px; border-radius: 10px; font-family: 'Black Ops One', sans-serif; font-size: 14px; text-transform: uppercase; letter-spacing: 2px; cursor: pointer; }
+
+/* Minigame elements */
+.timing-bar { position: absolute; bottom: 150px; left: 10%; right: 10%; height: 50px; background: rgba(0,0,0,0.6); border-radius: 25px; border: 2px solid var(--border); overflow: hidden; }
+.timing-zone { position: absolute; top: 0; bottom: 0; background: rgba(74, 222, 128, 0.4); border-left: 2px solid var(--green); border-right: 2px solid var(--green); }
+.timing-marker { position: absolute; top: -4px; bottom: -4px; width: 4px; background: var(--gold-bright); box-shadow: 0 0 12px var(--gold-bright); border-radius: 2px; }
+.mg-action-btn { position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, var(--olive), var(--olive-bright)); color: white; border: none; padding: 16px 40px; border-radius: 12px; font-family: 'Black Ops One', sans-serif; font-size: 18px; text-transform: uppercase; cursor: pointer; box-shadow: 0 4px 16px rgba(107, 142, 35, 0.4); }
+.mg-feedback { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); font-family: 'Black Ops One', sans-serif; font-size: 32px; text-transform: uppercase; pointer-events: none; opacity: 0; z-index: 50; text-shadow: 0 0 20px currentColor; }
+.mg-feedback.show { animation: feedbackPop 0.6s ease-out; }
+@keyframes feedbackPop { 0% { opacity: 0; transform: translate(-50%, -30%) scale(0.5); } 20% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); } 100% { opacity: 0; transform: translate(-50%, -70%) scale(1); } }
+
+/* Responsive */
+@media (min-width: 600px) {
+    .training-grid, .shop-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01s !important; transition-duration: 0.01s !important; }
+}
